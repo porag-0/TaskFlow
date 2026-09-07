@@ -1,0 +1,6 @@
+{
+  "name": "TaskFlow",
+  "description": "Smart task and workflow manager with user authentication, custom categories, due dates, and smart reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
