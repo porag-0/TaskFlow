@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -62,9 +63,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.model.UserSettings
 import com.example.notifications.NotificationHelper
 import java.util.Locale
@@ -498,13 +501,14 @@ fun SettingsScreen(
                     // Test Notification Button
                     Button(
                         onClick = {
+                            val alertName = settings.userName.ifBlank { "TaskFlow" }
                             NotificationHelper.showTaskReminder(
                                 context = context,
                                 taskId = 9999L,
-                                title = "Test Reminder for Porag",
+                                title = "Test Reminder for $alertName",
                                 categoryName = "Workplace",
                                 priority = "HIGH",
-                                notes = "This is a test notification. Snooze 10m/1h or mark Done!"
+                                notes = "TaskFlow alert test: Snooze 10m/1h or mark Done directly from the shade."
                             )
                         },
                         modifier = Modifier
@@ -597,6 +601,14 @@ fun SettingsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_taskflow_logo),
+                        contentDescription = "TaskFlow Logo",
+                        modifier = Modifier
+                            .size(52.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "TaskFlow v1.0",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),

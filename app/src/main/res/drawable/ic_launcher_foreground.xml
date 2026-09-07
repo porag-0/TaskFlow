@@ -1,67 +1,124 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Main Card Body (Rounded 12dp, bounds: 26 to 82 x, 24 to 84 y) -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M34,24 L74,24 A10,10 0 0,1 84,34 L84,74 A10,10 0 0,1 74,84 L34,84 A10,10 0 0,1 24,74 L24,34 A10,10 0 0,1 34,24 Z" />
 
-    <!-- Card Header Banner (Accent Indigo) -->
+    <!-- Elevated Modern Squircle Container (within 66dp safe zone: 27..81) -->
     <path
-        android:fillColor="#3B82F6"
-        android:pathData="M34,24 L74,24 A10,10 0 0,1 84,34 L84,40 L24,40 L24,34 A10,10 0 0,1 34,24 Z" />
+        android:pathData="M43,27 L65,27 A16,16 0 0,1 81,43 L81,65 A16,16 0 0,1 65,81 L43,81 A16,16 0 0,1 27,65 L27,43 A16,16 0 0,1 43,27 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="27"
+                android:startY="27"
+                android:endX="81"
+                android:endY="81"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#1E293B" />
+                <item android:offset="1.0" android:color="#0F172A" />
+            </gradient>
+        </aapt:attr>
+    </path>
 
-    <!-- 3 Category Dots on Header: University (Blue/Purple), Home (Emerald), Workplace (Amber) -->
+    <!-- Glassmorphic Top Rim Highlight -->
     <path
-        android:fillColor="#818CF8"
-        android:pathData="M34,32m-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0" />
-    <path
-        android:fillColor="#34D399"
-        android:pathData="M44,32m-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0" />
-    <path
-        android:fillColor="#FBBF24"
-        android:pathData="M54,32m-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0" />
+        android:pathData="M31,43 A12,12 0 0,1 43,31 L65,31 A12,12 0 0,1 77,43"
+        android:strokeWidth="1.2"
+        android:strokeColor="#35FFFFFF"
+        android:strokeLineCap="round" />
 
-    <!-- Row 1: Checkbox checked (Green) with checkmark and text line -->
+    <!-- Container Border Stroke -->
     <path
-        android:fillColor="#10B981"
-        android:pathData="M32,47 L40,47 A2,2 0 0,1 42,49 L42,55 A2,2 0 0,1 40,57 L32,57 A2,2 0 0,1 30,55 L30,49 A2,2 0 0,1 32,47 Z" />
+        android:pathData="M43,27 L65,27 A16,16 0 0,1 81,43 L81,65 A16,16 0 0,1 65,81 L43,81 A16,16 0 0,1 27,65 L27,43 A16,16 0 0,1 43,27 Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#2560A5FA" />
+
+    <!-- Pillar 1: University Flow Stream (Indigo/Purple) -->
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="1.8"
+        android:pathData="M35,40 L53,40"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="35"
+                android:startY="40"
+                android:endX="53"
+                android:endY="40"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#818CF8" />
+                <item android:offset="1.0" android:color="#C084FC" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Pillar 2: Workplace Flow Stream (Cyan/Azure) -->
+    <path
+        android:pathData="M35,49 L47,49"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="35"
+                android:startY="49"
+                android:endX="47"
+                android:endY="49"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#38BDF8" />
+                <item android:offset="1.0" android:color="#60A5FA" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Pillar 3: Home Flow Stream (Emerald/Mint) -->
+    <path
+        android:pathData="M35,58 L42,58"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="35"
+                android:startY="58"
+                android:endX="42"
+                android:endY="58"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#34D399" />
+                <item android:offset="1.0" android:color="#10B981" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle Drop Shadow beneath Dynamic Checkmark for 3D elevation -->
+    <path
+        android:pathData="M46,55.5 L54.5,65.5 L73,38.5"
+        android:strokeWidth="6.5"
+        android:strokeColor="#40000000"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M33,52 L35.5,54.5 L39.5,49.5" />
-    <path
-        android:fillColor="#334155"
-        android:pathData="M47,50 L75,50 A2,2 0 0,1 77,52 L77,52 A2,2 0 0,1 75,54 L47,54 A2,2 0 0,1 45,52 L45,52 A2,2 0 0,1 47,50 Z" />
+        android:strokeLineJoin="round" />
 
-    <!-- Row 2: Checkbox checked (Indigo) with checkmark and text line -->
+    <!-- Main Dynamic Flow Checkmark (Vibrant Gradient Emerald to Cyan to Sapphire) -->
     <path
-        android:fillColor="#6366F1"
-        android:pathData="M32,59 L40,59 A2,2 0 0,1 42,61 L42,67 A2,2 0 0,1 40,69 L32,69 A2,2 0 0,1 30,67 L30,61 A2,2 0 0,1 32,59 Z" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="1.8"
+        android:pathData="M46,54 L54.5,64 L73,37"
+        android:strokeWidth="5.5"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M33,64 L35.5,66.5 L39.5,61.5" />
-    <path
-        android:fillColor="#64748B"
-        android:pathData="M47,62 L69,62 A2,2 0 0,1 71,64 L71,64 A2,2 0 0,1 69,66 L47,66 A2,2 0 0,1 45,64 L45,64 A2,2 0 0,1 47,62 Z" />
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="46"
+                android:startY="64"
+                android:endX="73"
+                android:endY="37"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#10B981" />
+                <item android:offset="0.45" android:color="#06B6D4" />
+                <item android:offset="1.0" android:color="#38BDF8" />
+            </gradient>
+        </aapt:attr>
+    </path>
 
-    <!-- Row 3: Pending Checkbox border (Workplace Amber accent) and text line -->
+    <!-- Completion Star Sparkle at the Apex (Achievement Spark) -->
     <path
-        android:fillColor="#FEF3C7"
-        android:strokeColor="#F59E0B"
-        android:strokeWidth="1.6"
-        android:pathData="M32,71 L40,71 A2,2 0 0,1 42,73 L42,79 A2,2 0 0,1 40,81 L32,81 A2,2 0 0,1 30,79 L30,73 A2,2 0 0,1 32,71 Z" />
-    <path
-        android:fillColor="#94A3B8"
-        android:pathData="M47,74 L63,74 A2,2 0 0,1 65,76 L65,76 A2,2 0 0,1 63,78 L47,78 A2,2 0 0,1 45,76 L45,76 A2,2 0 0,1 47,74 Z" />
+        android:fillColor="#FDE047"
+        android:pathData="M73,32 L74.2,35.5 L78,37 L74.2,38.5 L73,42 L71.8,38.5 L68,37 L71.8,35.5 Z" />
 </vector>
