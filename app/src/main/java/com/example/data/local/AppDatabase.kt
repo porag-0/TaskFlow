@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.example.data.model.CategoryEntity
 import com.example.data.model.SubtaskEntity
+import com.example.data.model.TaskAttachmentEntity
 import com.example.data.model.TaskEntity
 import com.example.data.model.UserAccountEntity
 import com.example.data.model.UserSettings
@@ -15,16 +16,18 @@ import com.example.data.model.UserSettings
         CategoryEntity::class,
         TaskEntity::class,
         SubtaskEntity::class,
+        TaskAttachmentEntity::class,
         UserSettings::class,
         UserAccountEntity::class
     ],
-    version = 3,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
     abstract fun taskDao(): TaskDao
     abstract fun subtaskDao(): SubtaskDao
+    abstract fun taskAttachmentDao(): TaskAttachmentDao
     abstract fun userSettingsDao(): UserSettingsDao
     abstract fun userAccountDao(): UserAccountDao
 

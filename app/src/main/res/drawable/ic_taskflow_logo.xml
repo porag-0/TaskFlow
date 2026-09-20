@@ -6,119 +6,70 @@
     android:viewportWidth="64"
     android:viewportHeight="64">
 
-    <!-- Elevated Modern Squircle Container -->
+    <!-- Soft Ambient Drop Shadow beneath the orange tile -->
     <path
-        android:pathData="M20,6 L44,6 A14,14 0 0,1 58,20 L58,44 A14,14 0 0,1 44,58 L20,58 A14,14 0 0,1 6,44 L6,20 A14,14 0 0,1 20,6 Z">
+        android:pathData="M23,13 L41,13 A13,13 0 0,1 54,26 L54,44 A13,13 0 0,1 41,57 L23,57 A13,13 0 0,1 10,44 L10,26 A13,13 0 0,1 23,13 Z"
+        android:fillColor="#38E65100" />
+
+    <!-- Vibrant Orange & Golden Amber Squircle Emblem -->
+    <path
+        android:pathData="M23,10 L41,10 A13,13 0 0,1 54,23 L54,41 A13,13 0 0,1 41,54 L23,54 A13,13 0 0,1 10,41 L10,23 A13,13 0 0,1 23,10 Z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:startX="6"
-                android:startY="6"
-                android:endX="58"
-                android:endY="58"
+                android:startX="10"
+                android:startY="10"
+                android:endX="54"
+                android:endY="54"
                 android:type="linear">
-                <item android:offset="0.0" android:color="#1E293B" />
-                <item android:offset="1.0" android:color="#0F172A" />
+                <item android:offset="0.0" android:color="#FFB300" />
+                <item android:offset="0.3" android:color="#FF9100" />
+                <item android:offset="0.7" android:color="#FF6D00" />
+                <item android:offset="1.0" android:color="#E65100" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Glassmorphic Top Rim Highlight -->
+    <!-- Specular Gloss Highlight along Top Rim -->
     <path
-        android:pathData="M10,20 A10,10 0 0,1 20,10 L44,10 A10,10 0 0,1 54,20"
+        android:pathData="M13,23 A10,10 0 0,1 23,13 L41,13 A10,10 0 0,1 51,23"
         android:strokeWidth="1.2"
-        android:strokeColor="#35FFFFFF"
+        android:strokeColor="#50FFFFFF"
         android:strokeLineCap="round" />
 
-    <!-- Container Border Stroke -->
+    <!-- Inner Squircle Subtle Border Stroke -->
     <path
-        android:pathData="M20,6 L44,6 A14,14 0 0,1 58,20 L58,44 A14,14 0 0,1 44,58 L20,58 A14,14 0 0,1 6,44 L6,20 A14,14 0 0,1 20,6 Z"
-        android:strokeWidth="1.2"
-        android:strokeColor="#2560A5FA" />
+        android:pathData="M23,10 L41,10 A13,13 0 0,1 54,23 L54,41 A13,13 0 0,1 41,54 L23,54 A13,13 0 0,1 10,41 L10,23 A13,13 0 0,1 23,10 Z"
+        android:strokeWidth="0.8"
+        android:strokeColor="#30FFFFFF" />
 
-    <!-- Pillar 1: University Flow Stream (Indigo/Purple) -->
+    <!-- 3D Dimensional Bevel & Drop Shadow beneath Checkmark -->
     <path
-        android:pathData="M16,21 L35,21"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round">
-        <aapt:attr name="android:strokeColor">
-            <gradient
-                android:startX="16"
-                android:startY="21"
-                android:endX="35"
-                android:endY="21"
-                android:type="linear">
-                <item android:offset="0.0" android:color="#818CF8" />
-                <item android:offset="1.0" android:color="#C084FC" />
-            </gradient>
-        </aapt:attr>
-    </path>
-
-    <!-- Pillar 2: Workplace Flow Stream (Cyan/Azure) -->
-    <path
-        android:pathData="M16,30 L29,30"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round">
-        <aapt:attr name="android:strokeColor">
-            <gradient
-                android:startX="16"
-                android:startY="30"
-                android:endX="29"
-                android:endY="30"
-                android:type="linear">
-                <item android:offset="0.0" android:color="#38BDF8" />
-                <item android:offset="1.0" android:color="#60A5FA" />
-            </gradient>
-        </aapt:attr>
-    </path>
-
-    <!-- Pillar 3: Home Flow Stream (Emerald/Mint) -->
-    <path
-        android:pathData="M16,39 L24,39"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round">
-        <aapt:attr name="android:strokeColor">
-            <gradient
-                android:startX="16"
-                android:startY="39"
-                android:endX="24"
-                android:endY="39"
-                android:type="linear">
-                <item android:offset="0.0" android:color="#34D399" />
-                <item android:offset="1.0" android:color="#10B981" />
-            </gradient>
-        </aapt:attr>
-    </path>
-
-    <!-- Subtle Drop Shadow beneath Dynamic Checkmark -->
-    <path
-        android:pathData="M27,37.5 L36,46.5 L51,18.5"
-        android:strokeWidth="5.5"
-        android:strokeColor="#40000000"
+        android:pathData="M23,34.5 L30,41.5 L44,25.5"
+        android:strokeWidth="6.5"
+        android:strokeColor="#45A33600"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 
-    <!-- Main Dynamic Flow Checkmark -->
+    <!-- Secondary Depth Layer (Warm Golden Amber Ribbon fold) -->
     <path
-        android:pathData="M27,36 L36,45 L51,17"
-        android:strokeWidth="4.5"
+        android:pathData="M23,33.5 L30,40.5 L44,24.5"
+        android:strokeWidth="5.5"
+        android:strokeColor="#D97706"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round">
-        <aapt:attr name="android:strokeColor">
-            <gradient
-                android:startX="27"
-                android:startY="45"
-                android:endX="51"
-                android:endY="17"
-                android:type="linear">
-                <item android:offset="0.0" android:color="#10B981" />
-                <item android:offset="0.45" android:color="#06B6D4" />
-                <item android:offset="1.0" android:color="#38BDF8" />
-            </gradient>
-        </aapt:attr>
-    </path>
+        android:strokeLineJoin="round" />
 
-    <!-- Completion Star Sparkle at Apex -->
+    <!-- Main Pure White Modern Checkmark Surface -->
     <path
-        android:fillColor="#FDE047"
-        android:pathData="M51,12 L52.2,15.5 L56,17 L52.2,18.5 L51,22 L49.8,18.5 L46,17 L49.8,15.5 Z" />
+        android:pathData="M23,32 L30,39 L44,23"
+        android:strokeWidth="5.0"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Subtle Bevel Gloss on Checkmark Apex -->
+    <path
+        android:pathData="M40,24.5 L44,22"
+        android:strokeWidth="2.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
 </vector>

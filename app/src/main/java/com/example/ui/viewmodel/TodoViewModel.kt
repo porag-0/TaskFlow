@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.data.model.CategoryEntity
 import com.example.data.model.SubtaskEntity
+import com.example.data.model.TaskAttachmentEntity
 import com.example.data.model.TaskEntity
 import com.example.data.model.TaskWithDetails
 import com.example.data.model.UserSettings
@@ -105,9 +106,13 @@ class TodoViewModel(
         )
     }
 
-    fun saveTask(task: TaskEntity, subtasks: List<SubtaskEntity>) {
+    fun saveTask(
+        task: TaskEntity,
+        subtasks: List<SubtaskEntity>,
+        attachments: List<TaskAttachmentEntity> = emptyList()
+    ) {
         viewModelScope.launch {
-            val savedTaskId = repository.saveTask(task, subtasks)
+            val savedTaskId = repository.saveTask(task, subtasks, attachments)
             val fullTask = task.copy(id = savedTaskId)
             val category = repository.getCategoryById(fullTask.categoryId)
 
@@ -118,6 +123,24 @@ class TodoViewModel(
                 alarmScheduler.cancel(savedTaskId)
             }
             closeTaskDialog()
+        }
+    }
+
+    fun addAttachment(attachment: TaskAttachmentEntity) {
+        viewModelScope.launch {
+            repository.addAttachment(attachment)
+        }
+    }
+
+    fun deleteAttachment(attachment: TaskAttachmentEntity) {
+        viewModelScope.launch {
+            repository.deleteAttachment(attachment)
+        }
+    }
+
+    fun updateAttachmentNote(attachmentId: Long, note: String) {
+        viewModelScope.launch {
+            repository.updateAttachmentNote(attachmentId, note)
         }
     }
 

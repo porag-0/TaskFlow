@@ -1,6 +1,7 @@
 package com.example
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -9,11 +10,15 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
@@ -41,15 +46,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.notifications.AlarmRingtonePlayer
+import com.example.notifications.NotificationHelper
 import com.example.ui.components.CategoryDeleteDialog
 import com.example.ui.components.CategoryEditDialog
 import com.example.ui.components.TaskEditDialog
@@ -58,7 +67,7 @@ import com.example.ui.screens.CategoriesScreen
 import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TasksListScreen
-import com.example.ui.theme.BrandIndigo
+import com.example.ui.theme.BrandOrange
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.theme.PriorityHigh
 import com.example.ui.viewmodel.TaskFilterView
@@ -92,6 +101,24 @@ class MainActivity : ComponentActivity() {
                     openedTaskIdFromNotification = if (extraTaskId != -1L) extraTaskId else null
                 )
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // If opened from notification or task alert, stop any active alarm ringing
+        val extraTaskId = intent?.getLongExtra("EXTRA_TASK_ID", -1L) ?: -1L
+        if (extraTaskId != -1L) {
+            AlarmRingtonePlayer.stopRinging()
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val extraTaskId = intent.getLongExtra("EXTRA_TASK_ID", -1L)
+        if (extraTaskId != -1L) {
+            AlarmRingtonePlayer.stopRinging()
         }
     }
 }
@@ -130,6 +157,7 @@ fun MainTodoApp(
 
         // Open task dialog if launched from notification
         if (openedTaskIdFromNotification != null) {
+            AlarmRingtonePlayer.stopRinging()
             val taskWithDetails = uiState.allTasks.find { it.task.id == openedTaskIdFromNotification }
             if (taskWithDetails != null) {
                 viewModel.openEditTaskDialog(taskWithDetails)
@@ -163,15 +191,39 @@ fun MainTodoApp(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = when (uiState.selectedTab) {
-                            0 -> "TaskFlow"
-                            1 -> "Tasks & Lists"
-                            2 -> "Categories"
-                            else -> "Preferences"
-                        },
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-                    )
+                    if (uiState.selectedTab == 0) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.testTag("app_brand_header")
+                        ) {
+                            Image(
+                                painter = painterResource(R.drawable.ic_taskflow_logo),
+                                contentDescription = "TaskFlow Logo",
+                                modifier = Modifier.size(32.dp)
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Row {
+                                Text(
+                                    text = "Task",
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)
+                                )
+                                Text(
+                                    text = "Flow",
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    } else {
+                        Text(
+                            text = when (uiState.selectedTab) {
+                                1 -> "Tasks & Lists"
+                                2 -> "Categories"
+                                else -> "Preferences"
+                            },
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                        )
+                    }
                 },
                 actions = {
                     // Quick Dark / Light mode toggle
@@ -248,7 +300,7 @@ fun MainTodoApp(
                         if (todayPendingCount > 0) {
                             BadgedBox(
                                 badge = {
-                                    Badge(containerColor = BrandIndigo) {
+                                    Badge(containerColor = BrandOrange) {
                                         Text("$todayPendingCount", color = Color.White)
                                     }
                                 }
@@ -385,8 +437,8 @@ fun MainTodoApp(
             categories = uiState.categories,
             defaultCategoryId = uiState.defaultCategoryIdForNewTask,
             onDismiss = { viewModel.closeTaskDialog() },
-            onSave = { task, subtasks ->
-                viewModel.saveTask(task, subtasks)
+            onSave = { task, subtasks, attachments ->
+                viewModel.saveTask(task, subtasks, attachments)
             },
             onDelete = { task ->
                 viewModel.deleteTask(task)

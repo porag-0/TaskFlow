@@ -1,7 +1,14 @@
 package com.example.ui.components
 
+import android.Manifest
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.content.pm.PackageManager
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,18 +33,26 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -55,25 +70,33 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import coil.compose.SubcomposeAsyncImage
 import com.example.data.model.CategoryEntity
 import com.example.data.model.SubtaskEntity
+import com.example.data.model.TaskAttachmentEntity
 import com.example.data.model.TaskEntity
 import com.example.data.model.TaskWithDetails
 import com.example.ui.theme.PriorityHigh
 import com.example.ui.theme.PriorityLow
 import com.example.ui.theme.PriorityMedium
+import com.example.util.TaskAttachmentHelper
+import kotlinx.coroutines.launch
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -86,7 +109,7 @@ fun TaskEditDialog(
     categories: List<CategoryEntity>,
     defaultCategoryId: Long?,
     onDismiss: () -> Unit,
-    onSave: (TaskEntity, List<SubtaskEntity>) -> Unit,
+    onSave: (TaskEntity, List<SubtaskEntity>, List<TaskAttachmentEntity>) -> Unit,
     onDelete: ((TaskEntity) -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -118,6 +141,122 @@ fun TaskEditDialog(
         }
     }
     var newSubtaskText by remember { mutableStateOf("") }
+
+    val attachments = remember {
+        mutableStateListOf<TaskAttachmentEntity>().apply {
+            initialTask?.attachments?.let { addAll(it) }
+        }
+    }
+    val coroutineScope = rememberCoroutineScope()
+    var isAttaching by remember { mutableStateOf(false) }
+    var viewingAttachment by remember { mutableStateOf<TaskAttachmentEntity?>(null) }
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia()
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            isAttaching = true
+            coroutineScope.launch {
+                uris.forEach { uri ->
+                    val entity = TaskAttachmentHelper.saveAttachmentFromUri(
+                        context = context,
+                        uri = uri,
+                        taskId = initialTask?.task?.id ?: 0L
+                    )
+                    if (entity != null) {
+                        attachments.add(entity)
+                    }
+                }
+                isAttaching = false
+            }
+        }
+    }
+
+    val documentPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris ->
+        if (!uris.isNullOrEmpty()) {
+            isAttaching = true
+            coroutineScope.launch {
+                uris.forEach { uri ->
+                    val entity = TaskAttachmentHelper.saveAttachmentFromUri(
+                        context = context,
+                        uri = uri,
+                        taskId = initialTask?.task?.id ?: 0L
+                    )
+                    if (entity != null) {
+                        attachments.add(entity)
+                    }
+                }
+                isAttaching = false
+            }
+        }
+    }
+
+    var pendingCameraPhotoFile by remember { mutableStateOf<File?>(null) }
+
+    val cameraPhotoLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        isAttaching = true
+        coroutineScope.launch {
+            val photoFile = pendingCameraPhotoFile
+            if (success && photoFile != null) {
+                val entity = TaskAttachmentHelper.createAttachmentFromCapturedPhoto(
+                    photoFile = photoFile,
+                    taskId = initialTask?.task?.id ?: 0L
+                )
+                if (entity != null) {
+                    attachments.add(entity)
+                    Toast.makeText(context, "Photo captured and stored", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, "Photo could not be saved", Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                // Cancelled or failed capture: delete empty file
+                photoFile?.let {
+                    if (it.exists() && it.length() == 0L) {
+                        it.delete()
+                    }
+                }
+            }
+            pendingCameraPhotoFile = null
+            isAttaching = false
+        }
+    }
+
+    val launchCamera = {
+        try {
+            val (file, uri) = TaskAttachmentHelper.createCameraPhotoFile(context)
+            pendingCameraPhotoFile = file
+            cameraPhotoLauncher.launch(uri)
+        } catch (e: Exception) {
+            Toast.makeText(context, "Cannot open camera: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            launchCamera()
+        } else {
+            Toast.makeText(
+                context,
+                "Camera permission is required to take photos for tasks",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    val onTakeCameraPhoto = {
+        val permissionCheck = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA)
+        if (permissionCheck == PackageManager.PERMISSION_GRANTED) {
+            launchCamera()
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
 
     var titleError by remember { mutableStateOf(false) }
 
@@ -697,12 +836,278 @@ fun TaskEditDialog(
                         )
                     }
 
-                    // Attachments / Links
+                    // Pictures & Attachments as Notes Section
+                    item {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Default.AddPhotoAlternate,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Pictures & Attachments",
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                                if (attachments.isNotEmpty()) {
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.primaryContainer
+                                    ) {
+                                        Text(
+                                            text = "${attachments.size}",
+                                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            Text(
+                                text = "Take photos with your camera, pick from gallery, or attach files with notes.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
+                            // Attachment Action Buttons (Camera, Gallery, Files)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Button(
+                                    onClick = onTakeCameraPhoto,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("take_photo_button"),
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 10.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
+                                    )
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.PhotoCamera,
+                                        contentDescription = "Take photo with camera",
+                                        modifier = Modifier.size(17.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Camera", maxLines = 1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                }
+
+                                OutlinedButton(
+                                    onClick = {
+                                        photoPickerLauncher.launch(
+                                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                        )
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("add_pictures_button"),
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.AddPhotoAlternate,
+                                        contentDescription = "Add photos from gallery",
+                                        modifier = Modifier.size(17.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Photos", maxLines = 1, fontSize = 12.sp)
+                                }
+
+                                OutlinedButton(
+                                    onClick = {
+                                        documentPickerLauncher.launch(arrayOf("*/*"))
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("add_files_button"),
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.FolderOpen,
+                                        contentDescription = "Attach files",
+                                        modifier = Modifier.size(17.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Files", maxLines = 1, fontSize = 12.sp)
+                                }
+                            }
+
+                            if (isAttaching) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(vertical = 4.dp)
+                                ) {
+                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Saving attachment...", style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+
+                            // Render attached items with inline note editor
+                            attachments.forEachIndexed { index, att ->
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("attachment_item_$index"),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.surface
+                                    ),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(10.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            // Thumbnail or File Icon
+                                            if (att.isImage) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(54.dp)
+                                                        .clip(RoundedCornerShape(8.dp))
+                                                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                                                        .clickable { viewingAttachment = att },
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    SubcomposeAsyncImage(
+                                                        model = File(att.filePath),
+                                                        contentDescription = att.fileName,
+                                                        modifier = Modifier.fillMaxSize(),
+                                                        contentScale = ContentScale.Crop,
+                                                        loading = {
+                                                            CircularProgressIndicator(modifier = Modifier.size(18.dp))
+                                                        }
+                                                    )
+                                                }
+                                            } else {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(54.dp)
+                                                        .clip(RoundedCornerShape(8.dp))
+                                                        .background(
+                                                            if (att.isPdf) Color(0xFFFEE2E2) else MaterialTheme.colorScheme.primaryContainer
+                                                        )
+                                                        .clickable { viewingAttachment = att },
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Description,
+                                                        contentDescription = null,
+                                                        tint = if (att.isPdf) Color(0xFFDC2626) else MaterialTheme.colorScheme.onPrimaryContainer,
+                                                        modifier = Modifier.size(28.dp)
+                                                    )
+                                                }
+                                            }
+
+                                            Spacer(modifier = Modifier.width(10.dp))
+
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = att.fileName,
+                                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                                if (att.formattedSize.isNotBlank()) {
+                                                    Text(
+                                                        text = att.formattedSize,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                                TextButton(
+                                                    onClick = { viewingAttachment = att }
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Visibility,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(14.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(
+                                                        text = if (att.isImage) "View Photo" else "Open File",
+                                                        style = MaterialTheme.typography.labelSmall
+                                                    )
+                                                }
+                                            }
+
+                                            IconButton(
+                                                onClick = {
+                                                    TaskAttachmentHelper.deletePhysicalFile(att.filePath)
+                                                    attachments.removeAt(index)
+                                                }
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Delete,
+                                                    contentDescription = "Remove attachment",
+                                                    tint = MaterialTheme.colorScheme.error,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                        }
+
+                                        Spacer(modifier = Modifier.height(6.dp))
+
+                                        // Note input for this specific picture/attachment
+                                        OutlinedTextField(
+                                            value = att.note,
+                                            onValueChange = { newNote ->
+                                                attachments[index] = att.copy(note = newNote)
+                                            },
+                                            placeholder = {
+                                                Text(
+                                                    text = if (att.isImage) "Note for this photo (e.g. key formula, slide #)..." else "Note for this file...",
+                                                    style = MaterialTheme.typography.bodySmall
+                                                )
+                                            },
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.Default.EditNote,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            },
+                                            singleLine = true,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .testTag("attachment_note_input_$index")
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // External Web Link / Cloud URL
                     item {
                         OutlinedTextField(
                             value = attachmentNote,
                             onValueChange = { attachmentNote = it },
-                            label = { Text("Attachment / Link Note") },
+                            label = { Text("Web Link / Cloud Drive URL") },
                             placeholder = { Text("e.g. drive.google.com/link or presentation.pdf") },
                             leadingIcon = {
                                 Icon(imageVector = Icons.Default.AttachFile, contentDescription = null)
@@ -769,7 +1174,7 @@ fun TaskEditDialog(
                                     attachmentNote = attachmentNote.trim(),
                                     updatedAtMillis = System.currentTimeMillis()
                                 )
-                                onSave(taskToSave, subtasks)
+                                onSave(taskToSave, subtasks, attachments.toList())
                             },
                             modifier = Modifier.testTag("save_task_btn")
                         ) {
@@ -778,6 +1183,28 @@ fun TaskEditDialog(
                     }
                 }
             }
+        }
+
+        // Full Screen Viewer Dialog
+        val currentViewing = viewingAttachment
+        if (currentViewing != null) {
+            AttachmentViewerDialog(
+                attachment = currentViewing,
+                onDismiss = { viewingAttachment = null },
+                onDelete = {
+                    TaskAttachmentHelper.deletePhysicalFile(currentViewing.filePath)
+                    attachments.removeAll { it.filePath == currentViewing.filePath }
+                    viewingAttachment = null
+                },
+                onUpdateNote = { newNote ->
+                    val idx = attachments.indexOfFirst { it.filePath == currentViewing.filePath }
+                    if (idx != -1) {
+                        val updated = attachments[idx].copy(note = newNote)
+                        attachments[idx] = updated
+                        viewingAttachment = updated
+                    }
+                }
+            )
         }
     }
 }

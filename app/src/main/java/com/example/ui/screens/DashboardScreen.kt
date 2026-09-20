@@ -39,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,13 +55,17 @@ import com.example.data.model.TaskEntity
 import com.example.data.model.TaskWithDetails
 import com.example.ui.components.CategoryIconHelper
 import com.example.ui.components.TaskItemCard
+import com.example.ui.theme.BrandAmber
 import com.example.ui.theme.BrandBlue
-import com.example.ui.theme.BrandIndigo
+import com.example.ui.theme.BrandOrange
 import com.example.ui.theme.PriorityHigh
 import com.example.ui.viewmodel.TaskFilterView
 import com.example.ui.viewmodel.TodoUiState
 import com.example.ui.viewmodel.TodoViewModel
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun DashboardScreen(
@@ -165,8 +170,8 @@ fun DashboardScreen(
                         .background(
                             Brush.horizontalGradient(
                                 colors = listOf(
-                                    BrandIndigo.copy(alpha = 0.9f),
-                                    BrandBlue.copy(alpha = 0.8f)
+                                    BrandOrange,
+                                    BrandAmber
                                 )
                             )
                         )
@@ -186,16 +191,16 @@ fun DashboardScreen(
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "Organize across University, Home & Workplace",
+                                    text = "Organize • Focus • Achieve",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White.copy(alpha = 0.85f)
+                                    color = Color.White.copy(alpha = 0.9f)
                                 )
                             }
                             Box(
                                 modifier = Modifier
                                     .size(44.dp)
                                     .clip(CircleShape)
-                                    .background(Color.White.copy(alpha = 0.2f)),
+                                    .background(Color.White.copy(alpha = 0.25f)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -214,7 +219,7 @@ fun DashboardScreen(
                             onClick = onQuickAddTask,
                             colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                                 containerColor = Color.White,
-                                contentColor = BrandIndigo
+                                contentColor = BrandOrange
                             ),
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.testTag("dashboard_quick_add_btn")
@@ -228,88 +233,102 @@ fun DashboardScreen(
             }
         }
 
-        // Summary Metric Cards
+        // Today & Date Header matching reference design
+        item {
+            val formattedToday = remember {
+                SimpleDateFormat("EEE, d MMM yyyy", Locale.getDefault()).format(Date())
+            }
+            Column(modifier = Modifier.padding(top = 4.dp)) {
+                Text(
+                    text = "Today",
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = formattedToday,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        // Summary Metric Cards matching reference image
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Due Today
+                // Due Today (Soft blue card)
                 Card(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(16.dp))
                         .clickable { onNavigateToTasks(TaskFilterView.TODAY, null) }
                         .testTag("metric_due_today"),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F7FF)),
+                    border = BorderStroke(1.dp, Color(0xFFDBEAFE))
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Default.DateRange,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = Color(0xFF2563EB),
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Due Today", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Due Today", style = MaterialTheme.typography.labelMedium, color = Color(0xFF64748B))
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "${todayTasks.size}",
                             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = Color(0xFF2563EB)
                         )
-                        Text("pending", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("pending", fontSize = 11.sp, color = Color(0xFF64748B))
                     }
                 }
 
-                // Overdue
+                // Overdue (Soft peach/rose card)
                 Card(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(16.dp))
                         .clickable { onNavigateToTasks(TaskFilterView.OVERDUE, null) }
                         .testTag("metric_overdue"),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (overdueTasks.isNotEmpty()) PriorityHigh.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surface
-                    ),
-                    border = BorderStroke(
-                        1.dp,
-                        if (overdueTasks.isNotEmpty()) PriorityHigh.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                    )
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1F2)),
+                    border = BorderStroke(1.dp, Color(0xFFFFD1D5))
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Default.Warning,
                                 contentDescription = null,
-                                tint = if (overdueTasks.isNotEmpty()) PriorityHigh else MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = Color(0xFFDC2626),
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Overdue", style = MaterialTheme.typography.labelMedium, color = if (overdueTasks.isNotEmpty()) PriorityHigh else MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Overdue", style = MaterialTheme.typography.labelMedium, color = Color(0xFF94A3B8))
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "${overdueTasks.size}",
                             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                            color = if (overdueTasks.isNotEmpty()) PriorityHigh else MaterialTheme.colorScheme.onSurface
+                            color = Color(0xFFDC2626)
                         )
-                        Text(if (overdueTasks.isNotEmpty()) "requires focus" else "all clear", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(if (overdueTasks.isNotEmpty()) "requires focus" else "all clear", fontSize = 11.sp, color = Color(0xFF94A3B8))
                     }
                 }
 
-                // Completed This Week
+                // Completed (Soft mint card)
                 Card(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(16.dp))
                         .clickable { onNavigateToTasks(TaskFilterView.COMPLETED, null) }
                         .testTag("metric_completed"),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF0FDF4)),
+                    border = BorderStroke(1.dp, Color(0xFFBBF7D0))
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -320,15 +339,15 @@ fun DashboardScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Done", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Completed", style = MaterialTheme.typography.labelMedium, color = Color(0xFF64748B))
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "$completedThisWeek",
+                            text = "$totalCompleted",
                             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = Color(0xFF10B981)
                         )
-                        Text("this week", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("total done", fontSize = 11.sp, color = Color(0xFF64748B))
                     }
                 }
             }
@@ -480,17 +499,37 @@ fun DashboardScreen(
             }
         }
 
-        // Today's Focus List
+        // My Tasks Section matching reference image
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    text = "Today's Focus",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "My Tasks",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                    val focusCount = (overdueTasks + todayTasks).distinctBy { it.task.id }.size
+                    if (focusCount > 0) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Text(
+                                text = "$focusCount",
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp)
+                            )
+                        }
+                    }
+                }
                 if (todayTasks.isNotEmpty() || overdueTasks.isNotEmpty()) {
                     TextButton(onClick = { onNavigateToTasks(TaskFilterView.TODAY, null) }) {
                         Text("View All", fontSize = 13.sp)

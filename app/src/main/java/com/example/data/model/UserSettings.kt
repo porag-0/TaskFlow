@@ -22,5 +22,7 @@ data class UserSettings(
     val quietHoursEnabled: Boolean = false,
     val quietHoursStartMinutes: Int = 22 * 60, // 10:00 PM
     val quietHoursEndMinutes: Int = 7 * 60,   // 7:00 AM
-    val dailyDigestEnabled: Boolean = true
+    val dailyDigestEnabled: Boolean = true,
+    val ringLikeAlarm: Boolean = true,
+    val alarmDurationSeconds: Int = 10
 )

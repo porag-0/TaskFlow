@@ -2,11 +2,13 @@ package com.example.data.repository
 
 import com.example.data.local.CategoryDao
 import com.example.data.local.SubtaskDao
+import com.example.data.local.TaskAttachmentDao
 import com.example.data.local.TaskDao
 import com.example.data.local.UserAccountDao
 import com.example.data.local.UserSettingsDao
 import com.example.data.model.CategoryEntity
 import com.example.data.model.SubtaskEntity
+import com.example.data.model.TaskAttachmentEntity
 import com.example.data.model.TaskEntity
 import com.example.data.model.TaskWithDetails
 import com.example.data.model.UserAccountEntity
@@ -20,6 +22,7 @@ class TodoRepository(
     private val categoryDao: CategoryDao,
     private val taskDao: TaskDao,
     private val subtaskDao: SubtaskDao,
+    private val taskAttachmentDao: TaskAttachmentDao,
     private val userSettingsDao: UserSettingsDao,
     private val userAccountDao: UserAccountDao
 ) {
@@ -67,23 +70,29 @@ class TodoRepository(
 
     suspend fun getActiveScheduledTasks(): List<TaskWithDetails> = taskDao.getActiveScheduledTasks()
 
-    suspend fun saveTask(task: TaskEntity, subtasks: List<SubtaskEntity>): Long {
+    suspend fun saveTask(
+        task: TaskEntity,
+        subtasks: List<SubtaskEntity>,
+        attachments: List<TaskAttachmentEntity> = emptyList()
+    ): Long {
         val taskId = taskDao.insertTask(task)
-        // If updating an existing task, delete existing subtasks and reinsert
-        if (task.id > 0) {
-            subtaskDao.deleteSubtasksForTask(task.id)
-            val updatedSubtasks = subtasks.mapIndexed { index, subtask ->
-                subtask.copy(id = 0, taskId = task.id, sortOrder = index)
-            }
-            subtaskDao.insertSubtasks(updatedSubtasks)
-            return task.id
-        } else {
-            val updatedSubtasks = subtasks.mapIndexed { index, subtask ->
-                subtask.copy(id = 0, taskId = taskId, sortOrder = index)
-            }
-            subtaskDao.insertSubtasks(updatedSubtasks)
-            return taskId
+        val targetTaskId = if (task.id > 0) task.id else taskId
+
+        // Subtasks
+        subtaskDao.deleteSubtasksForTask(targetTaskId)
+        val updatedSubtasks = subtasks.mapIndexed { index, subtask ->
+            subtask.copy(id = 0, taskId = targetTaskId, sortOrder = index)
         }
+        subtaskDao.insertSubtasks(updatedSubtasks)
+
+        // Attachments
+        taskAttachmentDao.deleteAttachmentsForTask(targetTaskId)
+        val updatedAttachments = attachments.map { att ->
+            att.copy(id = 0, taskId = targetTaskId)
+        }
+        taskAttachmentDao.insertAttachments(updatedAttachments)
+
+        return targetTaskId
     }
 
     suspend fun toggleTaskComplete(task: TaskEntity): TaskEntity {
@@ -132,7 +141,28 @@ class TodoRepository(
     }
 
     suspend fun deleteTask(task: TaskEntity) {
+        val attachments = taskAttachmentDao.getAttachmentsForTaskSync(task.id)
+        attachments.forEach { att ->
+            com.example.util.TaskAttachmentHelper.deletePhysicalFile(att.filePath)
+        }
         taskDao.deleteTask(task)
+    }
+
+    suspend fun addAttachment(attachment: TaskAttachmentEntity): Long {
+        return taskAttachmentDao.insertAttachment(attachment)
+    }
+
+    suspend fun deleteAttachment(attachment: TaskAttachmentEntity) {
+        com.example.util.TaskAttachmentHelper.deletePhysicalFile(attachment.filePath)
+        taskAttachmentDao.deleteAttachment(attachment)
+    }
+
+    suspend fun updateAttachmentNote(attachmentId: Long, note: String) {
+        taskAttachmentDao.updateAttachmentNote(attachmentId, note)
+    }
+
+    fun getAttachmentsForTask(taskId: Long): Flow<List<TaskAttachmentEntity>> {
+        return taskAttachmentDao.getAttachmentsForTask(taskId)
     }
 
     suspend fun deleteTasks(taskIds: List<Long>) {

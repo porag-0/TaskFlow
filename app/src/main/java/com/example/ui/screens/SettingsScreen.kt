@@ -50,6 +50,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -69,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.UserSettings
+import com.example.notifications.AlarmRingtonePlayer
 import com.example.notifications.NotificationHelper
 import java.util.Locale
 
@@ -425,6 +427,79 @@ fun SettingsScreen(
                         )
                     }
 
+                    // Ring Like an Alarm toggle
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Ring Like an Alarm",
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+                            )
+                            Text(
+                                text = "Rings continuously for a few seconds like an alarm clock when tasks are due",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = settings.ringLikeAlarm,
+                            onCheckedChange = { onUpdateSettings(settings.copy(ringLikeAlarm = it)) },
+                            modifier = Modifier.testTag("alarm_ring_switch")
+                        )
+                    }
+
+                    // Alarm Duration Selector
+                    if (settings.ringLikeAlarm) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = "Alarm Ring Duration",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                val durationOptions = listOf(5 to "5 sec", 10 to "10 sec", 15 to "15 sec", 30 to "30 sec")
+                                for ((sec, label) in durationOptions) {
+                                    val isSelected = settings.alarmDurationSeconds == sec
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
+                                        ),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clickable {
+                                                onUpdateSettings(settings.copy(alarmDurationSeconds = sec))
+                                            }
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.padding(vertical = 8.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = label,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                     // Quiet Hours
@@ -498,26 +573,44 @@ fun SettingsScreen(
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
-                    // Test Notification Button
-                    Button(
-                        onClick = {
-                            val alertName = settings.userName.ifBlank { "TaskFlow" }
-                            NotificationHelper.showTaskReminder(
-                                context = context,
-                                taskId = 9999L,
-                                title = "Test Reminder for $alertName",
-                                categoryName = "Workplace",
-                                priority = "HIGH",
-                                notes = "TaskFlow alert test: Snooze 10m/1h or mark Done directly from the shade."
-                            )
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("send_test_notification_btn")
+                    // Test Notification & Alarm Buttons
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.NotificationsActive, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Send Test Reminder Notification")
+                        Button(
+                            onClick = {
+                                val alertName = settings.userName.ifBlank { "TaskFlow" }
+                                NotificationHelper.showTaskReminder(
+                                    context = context,
+                                    taskId = 9999L,
+                                    title = "Test Alarm Reminder for $alertName",
+                                    categoryName = "Workplace",
+                                    priority = "HIGH",
+                                    notes = "Testing alarm ring (${settings.alarmDurationSeconds}s). Use 'Stop Alarm', 'Done', or 'Snooze' from notification or below."
+                                )
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("send_test_notification_btn")
+                        ) {
+                            Icon(imageVector = Icons.Default.NotificationsActive, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Send Test Alarm & Notification")
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                AlarmRingtonePlayer.stopRinging()
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("stop_alarm_test_btn")
+                        ) {
+                            Icon(imageVector = Icons.Default.VolumeUp, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Stop Ringing Sound Now")
+                        }
                     }
                 }
             }

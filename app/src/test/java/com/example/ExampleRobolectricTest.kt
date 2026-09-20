@@ -55,4 +55,33 @@ class ExampleRobolectricTest {
     assertEquals(1L, loggedInSettings.loggedInUserId)
     assertEquals("Alex Rivers", loggedInSettings.userName)
   }
+
+  @Test
+  fun `verify camera photo creation and storage in app internal files`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val (photoFile, uri) = com.example.util.TaskAttachmentHelper.createCameraPhotoFile(context)
+
+    assertTrue(photoFile.name.startsWith("IMG_"))
+    assertTrue(photoFile.name.endsWith(".jpg"))
+    assertTrue(photoFile.parentFile?.name == "task_attachments")
+    assertTrue(uri.toString().contains("fileprovider"))
+
+    // Simulate camera wrote content to file
+    photoFile.writeText("sample photo bytes")
+    val attachment = com.example.util.TaskAttachmentHelper.createAttachmentFromCapturedPhoto(
+        photoFile = photoFile,
+        taskId = 42L,
+        note = "Whiteboard notes taken via camera"
+    )
+
+    org.junit.Assert.assertNotNull(attachment)
+    assertEquals(42L, attachment!!.taskId)
+    assertEquals("image/jpeg", attachment.mimeType)
+    assertTrue(attachment.isImage)
+    assertEquals("Whiteboard notes taken via camera", attachment.note)
+    assertTrue(attachment.fileSizeBytes > 0)
+
+    // Clean up test file
+    photoFile.delete()
+  }
 }

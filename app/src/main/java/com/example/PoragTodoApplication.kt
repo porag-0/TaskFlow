@@ -20,6 +20,7 @@ class PoragTodoApplication : Application() {
             categoryDao = database.categoryDao(),
             taskDao = database.taskDao(),
             subtaskDao = database.subtaskDao(),
+            taskAttachmentDao = database.taskAttachmentDao(),
             userSettingsDao = database.userSettingsDao(),
             userAccountDao = database.userAccountDao()
         )

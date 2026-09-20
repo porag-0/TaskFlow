@@ -36,12 +36,21 @@ class TaskAlarmReceiver : BroadcastReceiver() {
                 }
             }
 
+            ACTION_DISMISS_ALARM -> {
+                val taskId = intent.getLongExtra(EXTRA_TASK_ID, -1L)
+                AlarmRingtonePlayer.stopRinging()
+                if (taskId != -1L) {
+                    NotificationManagerCompat.from(context).cancel(taskId.toInt())
+                }
+            }
+
             ACTION_SNOOZE -> {
                 val taskId = intent.getLongExtra(EXTRA_TASK_ID, -1L)
                 val title = intent.getStringExtra(EXTRA_TITLE) ?: "Task Reminder"
                 val category = intent.getStringExtra(EXTRA_CATEGORY) ?: "General"
                 val snoozeMinutes = intent.getIntExtra(EXTRA_SNOOZE_MINUTES, 10)
 
+                AlarmRingtonePlayer.stopRinging()
                 // Dismiss notification
                 if (taskId != -1L) {
                     NotificationManagerCompat.from(context).cancel(taskId.toInt())
@@ -51,6 +60,7 @@ class TaskAlarmReceiver : BroadcastReceiver() {
 
             ACTION_COMPLETE_TASK -> {
                 val taskId = intent.getLongExtra(EXTRA_TASK_ID, -1L)
+                AlarmRingtonePlayer.stopRinging()
                 if (taskId != -1L) {
                     NotificationManagerCompat.from(context).cancel(taskId.toInt())
                     CoroutineScope(Dispatchers.IO).launch {
@@ -76,6 +86,7 @@ class TaskAlarmReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_REMINDER = "com.aistudio.poragstodo.ACTION_REMINDER"
+        const val ACTION_DISMISS_ALARM = "com.aistudio.poragstodo.ACTION_DISMISS_ALARM"
         const val ACTION_SNOOZE = "com.aistudio.poragstodo.ACTION_SNOOZE"
         const val ACTION_COMPLETE_TASK = "com.aistudio.poragstodo.ACTION_COMPLETE_TASK"
 
